@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<!-- saved from url=(0054)file:///Users/jiajiayan/Downloads/ad_analyzer_pro.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ad Keywords Analyzer Pro</title>
+<script src="./Ad Keywords Analyzer Pro_files/xlsx.full.min.js"></script>
+<script src="./Ad Keywords Analyzer Pro_files/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f3;--bg2:#ffffff;--bg3:#f0ede8;--bg4:#e8e4de;
+  --border:#e0dbd4;--border2:#ccc7c0;
+  --text:#1a1816;--text2:#6b6560;--text3:#a09a93;
+  --accent:#c8602a;--accent2:#e07844;--accent-bg:#fdf2ec;
+  --green:#2d7d52;--green-bg:#edf7f2;
+  --red:#b83030;--red-bg:#fdf0f0;
+  --blue:#1e5fa8;--blue-bg:#eff5fd;
+  --amber:#a06b0a;--amber-bg:#fdf6e8;
+  --purple:#6b3fa8;--purple-bg:#f5f0fd;
+  --font:'Georgia','Noto Serif SC',serif;
+  --mono:'JetBrains Mono','Fira Code',monospace;
+  --sans:'Helvetica Neue','PingFang SC','Microsoft YaHei',sans-serif;
+  --radius:8px;--radius-lg:12px;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.04);
+}
+
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh}
+
+/* ===== TOPBAR ===== */
+.topbar{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  height:52px;display:flex;align-items:center;padding:0 24px;
+  position:sticky;top:0;z-index:200;gap:16px;
+}
+.logo{
+  font-family:var(--font);font-size:17px;font-weight:700;
+  color:var(--text);letter-spacing:-0.5px;white-space:nowrap;
+}
+.logo span{color:var(--accent)}
+.topbar-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+.file-info{font-size:12px;color:var(--text3);font-family:var(--mono)}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn-upload{
+  font-size:12px;padding:6px 14px;border-radius:6px;cursor:pointer;
+  border:1px solid var(--border2);background:var(--bg3);color:var(--text2);
+  font-family:var(--sans);transition:all .15s;white-space:nowrap;
+}
+.btn-upload:hover{background:var(--bg4);border-color:var(--text3)}
+
+/* ===== NAV TABS ===== */
+.nav-tabs{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;padding:0 24px;gap:0;
+}
+.nav-tab{
+  padding:12px 20px;font-size:13px;font-weight:500;cursor:pointer;
+  border-bottom:2px solid transparent;color:var(--text3);
+  transition:all .15s;white-space:nowrap;
+}
+.nav-tab:hover{color:var(--text2)}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-tab .tab-icon{margin-right:6px}
+
+/* ===== FILTER BAR ===== */
+.filter-bar{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:10px 24px;display:flex;gap:10px;align-items:center;
+  flex-wrap:wrap;
+}
+.filter-label{font-size:11px;color:var(--text3);white-space:nowrap;text-transform:uppercase;letter-spacing:.6px}
+.filter-select{
+  background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:6px 10px;border-radius:6px;font-size:12px;font-family:var(--sans);
+  outline:none;cursor:pointer;max-width:200px;
+}
+.filter-select:focus{border-color:var(--accent)}
+.filter-sep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.filter-count{
+  margin-left:auto;font-size:12px;color:var(--text3);font-family:var(--mono);
+  background:var(--bg3);padding:4px 10px;border-radius:5px;
+}
+
+/* ===== MAIN CONTENT ===== */
+.page{display:none;padding:20px 24px;max-width:1440px;margin:0 auto}
+.page.active{display:block}
+
+/* ===== UPLOAD SCREEN ===== */
+.upload-screen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:calc(100vh - 52px);padding:40px;
+}
+.upload-card{
+  background:var(--bg2);border:1.5px dashed var(--border2);border-radius:16px;
+  padding:64px 80px;text-align:center;cursor:pointer;transition:all .2s;
+  max-width:560px;width:100%;
+}
+.upload-card:hover,.upload-card.drag-over{
+  border-color:var(--accent);background:var(--accent-bg);
+}
+.upload-icon{font-size:48px;margin-bottom:16px;opacity:.6}
+.upload-title{font-family:var(--font);font-size:22px;font-weight:700;margin-bottom:8px}
+.upload-sub{font-size:13px;color:var(--text2);line-height:1.6}
+.upload-hint{
+  margin-top:20px;font-size:11px;color:var(--text3);font-family:var(--mono);
+  background:var(--bg3);border-radius:6px;padding:10px 16px;line-height:1.8;
+}
+.field-chips{
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px;
+}
+.chip{
+  font-size:11px;padding:3px 10px;border-radius:20px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+  font-family:var(--mono);
+}
+
+/* ===== METRICS GRID ===== */
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.metric-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:14px 16px;
+}
+.metric-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;font-family:var(--mono)}
+.metric-val{font-size:20px;font-weight:700;font-family:var(--mono);letter-spacing:-1px}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:3px;font-family:var(--mono)}
+.val-green{color:var(--green)}.val-red{color:var(--red)}.val-blue{color:var(--blue)}.val-amber{color:var(--amber)}.val-accent{color:var(--accent)}
+
+/* ===== SECTION HEADER ===== */
+.sec-head{display:flex;align-items:baseline;gap:10px;margin:20px 0 12px}
+.sec-title{font-family:var(--font);font-size:16px;font-weight:700}
+.sec-sub{font-size:12px;color:var(--text3)}
+
+/* ===== CHARTS ===== */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.chart-wide{grid-column:1/-1}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px}
+.chart-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px;font-family:var(--mono)}
+.chart-sub2{font-size:11px;color:var(--text3);margin-bottom:14px}
+
+/* ===== TABLE ===== */
+.tbl-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px}
+.tbl-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.tbl-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;font-family:var(--mono)}
+.tbl-controls{margin-left:auto;display:flex;gap:8px;align-items:center}
+.search-input{
+  background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:5px 10px;border-radius:6px;font-size:12px;font-family:var(--sans);outline:none;width:180px;
+}
+.search-input:focus{border-color:var(--accent)}
+.tbl-scroll{overflow-x:auto;max-height:480px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono)}
+thead th{
+  padding:9px 14px;text-align:left;color:var(--text3);
+  border-bottom:1px solid var(--border);font-size:10px;text-transform:uppercase;letter-spacing:.7px;
+  cursor:pointer;user-select:none;background:var(--bg3);position:sticky;top:0;white-space:nowrap;
+}
+thead th:hover{color:var(--text2)}
+thead th.sorted{color:var(--accent)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:var(--bg3)}
+tbody td{padding:8px 14px;white-space:nowrap}
+.td-kw{max-width:200px;overflow:hidden;text-overflow:ellipsis;font-family:var(--sans);font-size:12px}
+.td-r{text-align:right}
+.pg{display:flex;gap:5px;padding:10px 18px;border-top:1px solid var(--border);align-items:center;font-size:11px;color:var(--text3);font-family:var(--mono)}
+.pg-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:3px 9px;border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--mono);transition:all .1s}
+.pg-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pg-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ===== PILLS ===== */
+.pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;font-family:var(--mono);white-space:nowrap}
+.pill-green{background:var(--green-bg);color:var(--green)}
+.pill-red{background:var(--red-bg);color:var(--red)}
+.pill-amber{background:var(--amber-bg);color:var(--amber)}
+.pill-blue{background:var(--blue-bg);color:var(--blue)}
+.pill-purple{background:var(--purple-bg);color:var(--purple)}
+.pill-grey{background:var(--bg3);color:var(--text3)}
+
+/* ===== PAGE 2: WORD FREQ ===== */
+.word-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.word-wide{grid-column:1/-1}
+.root-row{
+  display:flex;align-items:center;gap:10px;padding:8px 14px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;
+}
+.root-row:hover{background:var(--bg3)}
+.root-word{font-family:var(--mono);font-size:13px;font-weight:600;min-width:140px;color:var(--text)}
+.root-bar-wrap{flex:1;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.root-bar{height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+.root-count{font-size:11px;color:var(--text3);font-family:var(--mono);min-width:60px;text-align:right}
+.root-spend{font-size:11px;font-family:var(--mono);min-width:70px;text-align:right}
+.root-tag{cursor:pointer;transition:all .15s}
+.root-tag:hover{opacity:.75}
+.tag-input{
+  background:transparent;border:none;outline:none;font-size:10px;
+  font-family:var(--mono);color:inherit;width:80px;cursor:text;
+}
+
+/* ===== PAGE 3: SUGGESTIONS ===== */
+.suggest-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.suggest-wide{grid-column:1/-1}
+.suggest-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:18px 20px;
+}
+.suggest-card-title{font-family:var(--font);font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.suggest-item{
+  display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start;
+}
+.suggest-item:last-child{border-bottom:none}
+.suggest-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.suggest-body{}
+.suggest-action{font-size:13px;font-weight:600;margin-bottom:3px;color:var(--text)}
+.suggest-detail{font-size:12px;color:var(--text2);line-height:1.5}
+.suggest-kw{font-family:var(--mono);color:var(--accent);font-size:11px}
+.priority-high{border-left:3px solid var(--red);padding-left:10px}
+.priority-med{border-left:3px solid var(--amber);padding-left:10px}
+.priority-low{border-left:3px solid var(--green);padding-left:10px}
+
+/* ===== SCORE CARD ===== */
+.score-ring{
+  width:80px;height:80px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;font-family:var(--mono);
+  border:3px solid;
+}
+
+/* ===== TOAST / LOADING ===== */
+.toast{
+  position:fixed;bottom:20px;right:20px;
+  background:var(--text);color:var(--bg2);
+  padding:10px 16px;border-radius:8px;font-size:13px;
+  transform:translateY(60px);opacity:0;transition:all .25s;z-index:999;
+  font-family:var(--sans);
+}
+.toast.show{transform:translateY(0);opacity:1}
+.loading{
+  position:fixed;inset:0;background:rgba(247,246,243,.9);
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:10px;z-index:500;
+}
+.loading.on{display:flex}
+.spin{width:32px;height:32px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.load-msg{font-size:13px;color:var(--text2);font-family:var(--mono)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:800px){
+  .charts-grid,.word-grid,.suggest-grid{grid-template-columns:1fr}
+  .chart-wide,.word-wide,.suggest-wide{grid-column:1}
+  .page{padding:14px}
+  .filter-bar{padding:8px 14px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">Ad<span>Lens</span></div>
+  <div class="topbar-sep"></div>
+  <div class="file-info" id="fileInfo">Sponsored_Products_Search_term_report.xlsx  ·  20317 行</div>
+  <div class="topbar-right">
+    <button class="btn-upload" onclick="document.getElementById(&#39;fi&#39;).click()">上传 Excel / CSV</button>
+    <input type="file" id="fi" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFile(this.files[0])">
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs" id="navTabs" style="display: flex;">
+  <div class="nav-tab" data-tab="0" onclick="switchTab(0)"><span class="tab-icon">🔍</span>搜索词分析</div>
+  <div class="nav-tab" data-tab="1" onclick="switchTab(1)"><span class="tab-icon">📊</span>词频 &amp; 词根聚类</div>
+  <div class="nav-tab active" data-tab="2" onclick="switchTab(2)"><span class="tab-icon">💡</span>优化建议</div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" id="filterBar" style="display: flex;">
+  <span class="filter-label">筛选</span>
+  <select class="filter-select" id="fPortfolio" onchange="applyGlobalFilter()"><option value="">全部 Portfolio</option><option>CM001</option><option>CM003</option><option>CM005</option><option>CM019-BY</option><option>CM019-GS</option><option>CM020</option><option>CM028</option><option>CM029</option><option>CM044</option><option>底垫-亚麻</option><option>底垫-冰豆-WL</option><option>底垫五座-3p</option><option>底垫前排-亚麻</option><option>方向盘套Chevy-Silverado-WL</option><option>方向盘套Chevy-WL</option><option>方向盘套Dodge-RAM-WL</option><option>方向盘套Ford-F150-WL</option><option>方向盘套Ford-WL</option><option>方向盘套Ford-WL-1</option><option>方向盘套Honda-WL</option><option>方向盘套Honda-WL-1</option><option>方向盘套Hyundai-WL</option><option>方向盘套Jeep-WL</option><option>方向盘套KIA-WL</option><option>方向盘套Mazda-WL</option><option>方向盘套Nissan-WL</option><option>方向盘套RAM-WL</option><option>方向盘套RAM-WL-1</option><option>方向盘套Subaru-WL</option><option>方向盘套Toyota-Camry-WL</option><option>方向盘套Toyota-RAV4-WL</option><option>方向盘套Toyota-WL</option><option>方向盘套三段式专车-WL</option><option>方向盘套全包三段式14.5-WL</option><option>方向盘套分段款女性-WL</option><option>方向盘套通用薄款-WL</option></select>
+  <div class="filter-sep"></div>
+  <select class="filter-select" id="fCampaign" onchange="applyGlobalFilter()"><option value="">全部 Campaign</option><option>CM001(Auto-)</option><option>CM001(Manual-B1)</option></select>
+  <div class="filter-sep"></div>
+  <select class="filter-select" id="fAdGroup" onchange="applyGlobalFilter()"><option value="">全部 Ad Group</option><option>CM001-多库存</option><option>Kids/Girls</option></select>
+  <div class="filter-count" id="filterCount">426 条</div>
+</div>
+
+<!-- UPLOAD SCREEN -->
+<div class="upload-screen" id="uploadScreen" style="display: none;">
+  <div class="upload-card" id="dropZone">
+    <div class="upload-icon">📂</div>
+    <div class="upload-title">拖入广告数据文件</div>
+    <div class="upload-sub">支持 Amazon / Google Ads / 通用格式<br>.xlsx · .xls · .csv</div>
+    <div class="field-chips">
+      <span class="chip">Portfolio</span><span class="chip">Campaign</span>
+      <span class="chip">Ad Group</span><span class="chip">Search Term</span>
+      <span class="chip">Impressions</span><span class="chip">Clicks</span>
+      <span class="chip">Spend</span><span class="chip">Orders</span>
+      <span class="chip">Revenue/Sales</span><span class="chip">ACOS/ROAS</span>
+    </div>
+    <div class="upload-hint">字段将自动识别 · 支持中英文列名 · 上传后可手动调整映射</div>
+  </div>
+</div>
+
+<!-- PAGE 1: Search Term Analysis -->
+<div class="page" id="page0" style="display: none;">
+  <div class="metrics-row" id="p1Metrics"><div class="metric-card"><div class="metric-label">TOTAL SPEND</div><div class="metric-val val-red">145.33</div></div><div class="metric-card"><div class="metric-label">TOTAL CLICKS</div><div class="metric-val val-blue">533</div></div><div class="metric-card"><div class="metric-label">IMPRESSIONS</div><div class="metric-val ">16.2K</div></div><div class="metric-card"><div class="metric-label">ORDERS</div><div class="metric-val val-green">52</div></div><div class="metric-card"><div class="metric-label">REVENUE</div><div class="metric-val val-accent">558.47</div></div><div class="metric-card"><div class="metric-label">AVG ACOS</div><div class="metric-val val-green">26.0%</div></div><div class="metric-card"><div class="metric-label">AVG CTR</div><div class="metric-val val-blue">3.29%</div></div><div class="metric-card"><div class="metric-label">AVG CVR</div><div class="metric-val val-green">9.76%</div></div><div class="metric-card"><div class="metric-label">KEYWORDS</div><div class="metric-val ">426</div></div><div class="metric-card"><div class="metric-label">⭐ STAR</div><div class="metric-val val-green">40</div></div><div class="metric-card"><div class="metric-label">💸 WASTE</div><div class="metric-val val-red">0</div></div></div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">TOP 搜索词 — 消耗</div>
+      <div class="chart-sub2">Top 15 by spend</div>
+      <div style="position:relative;height:260px"><canvas id="cSpend" role="img" aria-label="Top keywords by spend" style="box-sizing: border-box; display: block; height: 260px; width: 647px;" width="647" height="260"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">点击率 vs 转化率</div>
+      <div class="chart-sub2">CTR × CVR bubble (size = spend)</div>
+      <div style="position:relative;height:260px"><canvas id="cScatter" role="img" aria-label="CTR vs CVR scatter" style="box-sizing: border-box; display: block; height: 260px; width: 647px;" width="647" height="260"></canvas></div>
+    </div>
+    <div class="chart-card chart-wide">
+      <div class="chart-title">消耗 · 订单 · ACOS — Top 20</div>
+      <div class="chart-sub2">Multi-metric overview</div>
+      <div style="position:relative;height:240px"><canvas id="cMulti" role="img" aria-label="Multi-metric bar" style="box-sizing: border-box; display: block; height: 240px; width: 1350px;" width="1350" height="240"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <div class="tbl-head">
+      <span class="tbl-title">搜索词明细</span>
+      <div class="tbl-controls">
+        <select class="filter-select" id="p1PerfFilter" onchange="renderP1Table()" style="width:130px">
+          <option value="">全部状态</option>
+          <option value="star">⭐ 明星词</option>
+          <option value="potential">🔥 潜力词</option>
+          <option value="waste">💸 浪费词</option>
+          <option value="lowctr">📉 低CTR</option>
+          <option value="highacos">🔴 高ACOS</option>
+        </select>
+        <input class="search-input" id="p1Search" placeholder="搜索关键词…" oninput="renderP1Table()">
+        <button class="btn-upload" onclick="exportP1()">导出 CSV</button>
+      </div>
+    </div>
+    <div class="tbl-scroll"><table><thead id="p1Head"><tr><th class="" onclick="sortP1(&#39;searchterm&#39;)">搜索词</th><th class="" onclick="sortP1(&#39;matchtype&#39;)">匹配</th><th class="" onclick="sortP1(&#39;campaign&#39;)">Campaign</th><th class="" onclick="sortP1(&#39;adgroup&#39;)">Ad Group</th><th class="" onclick="sortP1(&#39;impressions&#39;)">展示</th><th class="" onclick="sortP1(&#39;clicks&#39;)">点击</th><th class="sorted" onclick="sortP1(&#39;spend&#39;)">消耗</th><th class="" onclick="sortP1(&#39;orders&#39;)">订单</th><th class="" onclick="sortP1(&#39;revenue&#39;)">销售额</th><th class="" onclick="sortP1(&#39;ctr&#39;)">CTR%</th><th class="" onclick="sortP1(&#39;cvr&#39;)">CVR%</th><th class="" onclick="sortP1(&#39;acos&#39;)">ACOS%</th><th class="" onclick="sortP1(&#39;roas&#39;)">ROAS</th><th class="" onclick="sortP1(&#39;perf&#39;)">状态</th></tr></thead><tbody id="p1Body"><tr><td class="td-kw" title="childs purse for 4 year old">childs purse for 4 year old</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">9</td><td class="td-r">1</td><td class="td-r">0.48</td><td class="td-r">3</td><td class="td-r">37.97</td><td class="td-r">11.11%</td><td class="td-r">300.00%</td><td class="td-r">1.26%</td><td class="td-r">79.10x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="tie dye purses for girls">tie dye purses for girls</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">1</td><td class="td-r">1</td><td class="td-r">0.45</td><td class="td-r">1</td><td class="td-r">8.99</td><td class="td-r">100.00%</td><td class="td-r">100.00%</td><td class="td-r">5.01%</td><td class="td-r">19.98x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="carteras para niñas">carteras para niñas</td><td>BROAD</td><td class="td-kw" title="CM001(Manual-B1)">CM001(Manual-B1)</td><td class="td-kw" title="Kids/Girls">Kids/Girls</td><td class="td-r">56</td><td class="td-r">1</td><td class="td-r">0.37</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">1.79%</td><td class="td-r">100.00%</td><td class="td-r">3.70%</td><td class="td-r">27.00x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="crossbody bag girls">crossbody bag girls</td><td>BROAD</td><td class="td-kw" title="CM001(Manual-B1)">CM001(Manual-B1)</td><td class="td-kw" title="Kids/Girls">Kids/Girls</td><td class="td-r">15</td><td class="td-r">2</td><td class="td-r">0.37</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">13.33%</td><td class="td-r">50.00%</td><td class="td-r">7.41%</td><td class="td-r">13.50x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="crossbody for girls">crossbody for girls</td><td>BROAD</td><td class="td-kw" title="CM001(Manual-B1)">CM001(Manual-B1)</td><td class="td-kw" title="Kids/Girls">Kids/Girls</td><td class="td-r">4</td><td class="td-r">1</td><td class="td-r">0.37</td><td class="td-r">1</td><td class="td-r">12.99</td><td class="td-r">25.00%</td><td class="td-r">100.00%</td><td class="td-r">2.85%</td><td class="td-r">35.11x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="easter purse for girls">easter purse for girls</td><td>BROAD</td><td class="td-kw" title="CM001(Manual-B1)">CM001(Manual-B1)</td><td class="td-kw" title="Kids/Girls">Kids/Girls</td><td class="td-r">5</td><td class="td-r">1</td><td class="td-r">0.37</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">20.00%</td><td class="td-r">100.00%</td><td class="td-r">3.70%</td><td class="td-r">27.00x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girls crossbody purse ages 8-12">girls crossbody purse ages 8-12</td><td>BROAD</td><td class="td-kw" title="CM001(Manual-B1)">CM001(Manual-B1)</td><td class="td-kw" title="Kids/Girls">Kids/Girls</td><td class="td-r">38</td><td class="td-r">1</td><td class="td-r">0.37</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">2.63%</td><td class="td-r">100.00%</td><td class="td-r">3.70%</td><td class="td-r">27.00x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girls flower purse">girls flower purse</td><td>BROAD</td><td class="td-kw" title="CM001(Manual-B1)">CM001(Manual-B1)</td><td class="td-kw" title="Kids/Girls">Kids/Girls</td><td class="td-r">4</td><td class="td-r">1</td><td class="td-r">0.37</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">25.00%</td><td class="td-r">100.00%</td><td class="td-r">3.70%</td><td class="td-r">27.00x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="little girls horse purse">little girls horse purse</td><td>BROAD</td><td class="td-kw" title="CM001(Manual-B1)">CM001(Manual-B1)</td><td class="td-kw" title="Kids/Girls">Kids/Girls</td><td class="td-r">8</td><td class="td-r">1</td><td class="td-r">0.37</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">12.50%</td><td class="td-r">100.00%</td><td class="td-r">3.70%</td><td class="td-r">27.00x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="purses for girls">purses for girls</td><td>BROAD</td><td class="td-kw" title="CM001(Manual-B1)">CM001(Manual-B1)</td><td class="td-kw" title="Kids/Girls">Kids/Girls</td><td class="td-r">345</td><td class="td-r">5</td><td class="td-r">0.37</td><td class="td-r">1</td><td class="td-r">12.99</td><td class="td-r">1.45%</td><td class="td-r">20.00%</td><td class="td-r">14.24%</td><td class="td-r">7.02x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="purse for girls">purse for girls</td><td>BROAD</td><td class="td-kw" title="CM001(Manual-B1)">CM001(Manual-B1)</td><td class="td-kw" title="Kids/Girls">Kids/Girls</td><td class="td-r">1,841</td><td class="td-r">14</td><td class="td-r">0.37</td><td class="td-r">3</td><td class="td-r">27.97</td><td class="td-r">0.76%</td><td class="td-r">21.43%</td><td class="td-r">18.45%</td><td class="td-r">5.42x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="little girls purses age 2-4">little girls purses age 2-4</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">16</td><td class="td-r">3</td><td class="td-r">0.36</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">18.75%</td><td class="td-r">33.33%</td><td class="td-r">10.81%</td><td class="td-r">9.25x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="6 year okd cheetah purse">6 year okd cheetah purse</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">3</td><td class="td-r">1</td><td class="td-r">0.36</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">33.33%</td><td class="td-r">100.00%</td><td class="td-r">3.60%</td><td class="td-r">27.75x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girls crossbody purse panda">girls crossbody purse panda</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">9</td><td class="td-r">1</td><td class="td-r">0.36</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">11.11%</td><td class="td-r">100.00%</td><td class="td-r">3.60%</td><td class="td-r">27.75x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girls pink purse">girls pink purse</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">17</td><td class="td-r">1</td><td class="td-r">0.36</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">5.88%</td><td class="td-r">100.00%</td><td class="td-r">3.60%</td><td class="td-r">27.75x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girls purses age 4-6">girls purses age 4-6</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">6</td><td class="td-r">2</td><td class="td-r">0.36</td><td class="td-r">2</td><td class="td-r">34.97</td><td class="td-r">33.33%</td><td class="td-r">100.00%</td><td class="td-r">2.06%</td><td class="td-r">48.57x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girls purses age 4-6">girls purses age 4-6</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">22</td><td class="td-r">1</td><td class="td-r">0.36</td><td class="td-r">2</td><td class="td-r">19.98</td><td class="td-r">4.55%</td><td class="td-r">200.00%</td><td class="td-r">1.80%</td><td class="td-r">55.50x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="little girl purses age 7">little girl purses age 7</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">3</td><td class="td-r">1</td><td class="td-r">0.36</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">33.33%</td><td class="td-r">100.00%</td><td class="td-r">3.60%</td><td class="td-r">27.75x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="natural life crossbody little girls bag">natural life crossbody little girls bag</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">1</td><td class="td-r">1</td><td class="td-r">0.36</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">100.00%</td><td class="td-r">100.00%</td><td class="td-r">3.60%</td><td class="td-r">27.75x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="purse girly">purse girly</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">5</td><td class="td-r">1</td><td class="td-r">0.36</td><td class="td-r">4</td><td class="td-r">38.96</td><td class="td-r">20.00%</td><td class="td-r">400.00%</td><td class="td-r">0.92%</td><td class="td-r">108.22x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="purses for little girls">purses for little girls</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">2</td><td class="td-r">1</td><td class="td-r">0.36</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">50.00%</td><td class="td-r">100.00%</td><td class="td-r">3.60%</td><td class="td-r">27.75x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="7yr old girl purse">7yr old girl purse</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">6</td><td class="td-r">1</td><td class="td-r">0.27</td><td class="td-r">1</td><td class="td-r">11.99</td><td class="td-r">16.67%</td><td class="td-r">100.00%</td><td class="td-r">2.25%</td><td class="td-r">44.41x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="baby purse">baby purse</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">6</td><td class="td-r">1</td><td class="td-r">0.27</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">16.67%</td><td class="td-r">100.00%</td><td class="td-r">2.70%</td><td class="td-r">37.00x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="fun kids purse">fun kids purse</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">6</td><td class="td-r">1</td><td class="td-r">0.27</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">16.67%</td><td class="td-r">100.00%</td><td class="td-r">2.70%</td><td class="td-r">37.00x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girl bags for girls ages 8-12">girl bags for girls ages 8-12</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">1</td><td class="td-r">1</td><td class="td-r">0.27</td><td class="td-r">1</td><td class="td-r">8.99</td><td class="td-r">100.00%</td><td class="td-r">100.00%</td><td class="td-r">3.00%</td><td class="td-r">33.30x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girl purses for kids 8-10">girl purses for kids 8-10</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">2</td><td class="td-r">1</td><td class="td-r">0.27</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">50.00%</td><td class="td-r">100.00%</td><td class="td-r">2.70%</td><td class="td-r">37.00x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girls purses age 10-12">girls purses age 10-12</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">7</td><td class="td-r">1</td><td class="td-r">0.27</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">14.29%</td><td class="td-r">100.00%</td><td class="td-r">2.70%</td><td class="td-r">37.00x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girls shoulder bag">girls shoulder bag</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">4</td><td class="td-r">1</td><td class="td-r">0.27</td><td class="td-r">1</td><td class="td-r">8.99</td><td class="td-r">25.00%</td><td class="td-r">100.00%</td><td class="td-r">3.00%</td><td class="td-r">33.30x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="girls&#39; handbags">girls' handbags</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">9</td><td class="td-r">2</td><td class="td-r">0.27</td><td class="td-r">1</td><td class="td-r">9.99</td><td class="td-r">22.22%</td><td class="td-r">50.00%</td><td class="td-r">5.41%</td><td class="td-r">18.50x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr><tr><td class="td-kw" title="handbag for 4 year old girl to carry stuffed animals">handbag for 4 year old girl to carry stuffed animals</td><td>-</td><td class="td-kw" title="CM001(Auto-)">CM001(Auto-)</td><td class="td-kw" title="CM001-多库存">CM001-多库存</td><td class="td-r">3</td><td class="td-r">1</td><td class="td-r">0.27</td><td class="td-r">1</td><td class="td-r">13.99</td><td class="td-r">33.33%</td><td class="td-r">100.00%</td><td class="td-r">1.93%</td><td class="td-r">51.81x</td><td><span class="pill pill-green">⭐ 明星词</span></td></tr></tbody></table></div>
+    <div class="pg" id="p1Pg"><span>第 1/2 页 · 40 条</span><button class="pg-btn on" onclick="(n=&gt;{p1Page=n;renderP1Table()})(1)">1</button><button class="pg-btn " onclick="(n=&gt;{p1Page=n;renderP1Table()})(2)">2</button><button class="pg-btn" onclick="(n=&gt;{p1Page=n;renderP1Table()})(2)">›</button></div>
+  </div>
+</div>
+
+<!-- PAGE 2: Word Frequency & Root Clustering -->
+<div class="page" id="page1" style="display: none;">
+  <div class="metrics-row" id="p2Metrics"><div class="metric-card"><div class="metric-label">唯一词根数</div><div class="metric-val val-accent">193</div></div><div class="metric-card"><div class="metric-label">搜索词总数</div><div class="metric-val val-blue">351</div></div><div class="metric-card"><div class="metric-label">平均词数/搜索词</div><div class="metric-val ">3.4</div></div><div class="metric-card"><div class="metric-label">TOP词根消耗</div><div class="metric-val val-red">77.06</div></div><div class="metric-card"><div class="metric-label">TOP词根</div><div class="metric-val ">girls</div></div></div>
+
+  <div class="word-grid">
+    <div class="chart-card word-wide">
+      <div class="chart-title">词根频率排行</div>
+      <div class="chart-sub2">按出现次数排序 — 点击行可展开搜索词列表</div>
+      <div style="position:relative;height:260px"><canvas id="cWordBar" role="img" aria-label="Word frequency bar" style="box-sizing: border-box; display: block; height: 260px; width: 1350px;" width="1350" height="260"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">词根消耗占比</div>
+      <div class="chart-sub2">Top 10 roots by spend</div>
+      <div style="position:relative;height:280px"><canvas id="cWordPie" role="img" aria-label="Word root spend pie" style="box-sizing: border-box; display: block; height: 280px; width: 647px;" width="647" height="280"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">词根 ACOS 分布</div>
+      <div class="chart-sub2">Avg ACOS per root</div>
+      <div style="position:relative;height:280px"><canvas id="cWordAcos" role="img" aria-label="Word ACOS chart" style="box-sizing: border-box; display: block; height: 280px; width: 647px;" width="647" height="280"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <div class="tbl-head">
+      <span class="tbl-title">词根聚类分析</span>
+      <div class="tbl-controls">
+        <select class="filter-select" id="p2TagFilter" onchange="renderP2Table()" style="width:120px">
+          <option value="">全部标签</option>
+          <option value="核心词">核心词</option>
+          <option value="长尾词">长尾词</option>
+          <option value="品牌词">品牌词</option>
+          <option value="竞品词">竞品词</option>
+          <option value="场景词">场景词</option>
+          <option value="否定候选">否定候选</option>
+        </select>
+        <input class="search-input" id="p2Search" placeholder="搜索词根…" oninput="renderP2Table()">
+      </div>
+    </div>
+    <div class="tbl-scroll"><table><thead id="p2Head"><tr>
+    <th class="" onclick="sortP2(&#39;word&#39;)">词根</th><th class="" onclick="sortP2(&#39;count&#39;)">出现次数</th><th class="" onclick="sortP2(&#39;terms.length&#39;)">搜索词数</th><th class="sorted" onclick="sortP2(&#39;spend&#39;)">消耗</th><th class="" onclick="sortP2(&#39;clicks&#39;)">点击</th><th class="" onclick="sortP2(&#39;orders&#39;)">订单</th><th class="" onclick="sortP2(&#39;ctr&#39;)">CTR%</th><th class="" onclick="sortP2(&#39;cvr&#39;)">CVR%</th><th class="" onclick="sortP2(&#39;acos&#39;)">ACOS%</th><th class="" onclick="sortP2(&#39;tag&#39;)">标签</th>
+  </tr></thead><tbody id="p2Body"><tr onclick="expandRoot(&#39;girls&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">girls</td>
+    <td class="td-r">215</td>
+    <td class="td-r">163</td>
+    <td class="td-r">77.06</td>
+    <td class="td-r">300</td>
+    <td class="td-r">28</td>
+    <td class="td-r">2.16%</td>
+    <td class="td-r">9.33%</td>
+    <td class="td-r val-green">26.1%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;girls&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;purse&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">purse</td>
+    <td class="td-r">203</td>
+    <td class="td-r">175</td>
+    <td class="td-r">68.75</td>
+    <td class="td-r">265</td>
+    <td class="td-r">28</td>
+    <td class="td-r">2.44%</td>
+    <td class="td-r">10.57%</td>
+    <td class="td-r val-green">23.0%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;purse&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;kids&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">kids</td>
+    <td class="td-r">86</td>
+    <td class="td-r">65</td>
+    <td class="td-r">30.32</td>
+    <td class="td-r">104</td>
+    <td class="td-r">3</td>
+    <td class="td-r">6.26%</td>
+    <td class="td-r">2.88%</td>
+    <td class="td-r val-red">101.2%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;kids&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;crossbody&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">crossbody</td>
+    <td class="td-r">83</td>
+    <td class="td-r">63</td>
+    <td class="td-r">29.33</td>
+    <td class="td-r">97</td>
+    <td class="td-r">7</td>
+    <td class="td-r">7.25%</td>
+    <td class="td-r">7.22%</td>
+    <td class="td-r val-green">38.6%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;crossbody&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;bag&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">bag</td>
+    <td class="td-r">74</td>
+    <td class="td-r">55</td>
+    <td class="td-r">25.38</td>
+    <td class="td-r">87</td>
+    <td class="td-r">5</td>
+    <td class="td-r">5.63%</td>
+    <td class="td-r">5.75%</td>
+    <td class="td-r val-amber">52.9%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;bag&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;purses&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">purses</td>
+    <td class="td-r">70</td>
+    <td class="td-r">51</td>
+    <td class="td-r">24.77</td>
+    <td class="td-r">92</td>
+    <td class="td-r">13</td>
+    <td class="td-r">3.63%</td>
+    <td class="td-r">14.13%</td>
+    <td class="td-r val-green">17.0%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;purses&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;little&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">little</td>
+    <td class="td-r">50</td>
+    <td class="td-r">40</td>
+    <td class="td-r">17.70</td>
+    <td class="td-r">55</td>
+    <td class="td-r">7</td>
+    <td class="td-r">9.98%</td>
+    <td class="td-r">12.73%</td>
+    <td class="td-r val-green">25.7%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;little&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;girl&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">girl</td>
+    <td class="td-r">51</td>
+    <td class="td-r">44</td>
+    <td class="td-r">16.85</td>
+    <td class="td-r">54</td>
+    <td class="td-r">8</td>
+    <td class="td-r">12.50%</td>
+    <td class="td-r">14.81%</td>
+    <td class="td-r val-green">20.3%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;girl&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;old&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">old</td>
+    <td class="td-r">37</td>
+    <td class="td-r">36</td>
+    <td class="td-r">11.32</td>
+    <td class="td-r">39</td>
+    <td class="td-r">10</td>
+    <td class="td-r">8.06%</td>
+    <td class="td-r">25.64%</td>
+    <td class="td-r val-green">9.6%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;old&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;toddler&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">toddler</td>
+    <td class="td-r">34</td>
+    <td class="td-r">31</td>
+    <td class="td-r">11.19</td>
+    <td class="td-r">38</td>
+    <td class="td-r">7</td>
+    <td class="td-r">9.77%</td>
+    <td class="td-r">18.42%</td>
+    <td class="td-r val-green">14.7%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;toddler&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;year&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">year</td>
+    <td class="td-r">31</td>
+    <td class="td-r">31</td>
+    <td class="td-r">9.88</td>
+    <td class="td-r">31</td>
+    <td class="td-r">8</td>
+    <td class="td-r">10.16%</td>
+    <td class="td-r">25.81%</td>
+    <td class="td-r val-green">10.2%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;year&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;bags&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">bags</td>
+    <td class="td-r">27</td>
+    <td class="td-r">25</td>
+    <td class="td-r">9.09</td>
+    <td class="td-r">32</td>
+    <td class="td-r">1</td>
+    <td class="td-r">15.53%</td>
+    <td class="td-r">3.13%</td>
+    <td class="td-r val-red">101.1%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;bags&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;age&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">age</td>
+    <td class="td-r">19</td>
+    <td class="td-r">14</td>
+    <td class="td-r">6.70</td>
+    <td class="td-r">24</td>
+    <td class="td-r">8</td>
+    <td class="td-r">6.22%</td>
+    <td class="td-r">33.33%</td>
+    <td class="td-r val-green">7.1%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;age&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;10&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">10</td>
+    <td class="td-r">19</td>
+    <td class="td-r">14</td>
+    <td class="td-r">6.38</td>
+    <td class="td-r">22</td>
+    <td class="td-r">2</td>
+    <td class="td-r">3.17%</td>
+    <td class="td-r">9.09%</td>
+    <td class="td-r val-green">31.9%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;10&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;small&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">small</td>
+    <td class="td-r">20</td>
+    <td class="td-r">19</td>
+    <td class="td-r">6.30</td>
+    <td class="td-r">25</td>
+    <td class="td-r">0</td>
+    <td class="td-r">23.36%</td>
+    <td class="td-r">—</td>
+    <td class="td-r val-green">—</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;small&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;choco&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">choco</td>
+    <td class="td-r">15</td>
+    <td class="td-r">7</td>
+    <td class="td-r">6.17</td>
+    <td class="td-r">18</td>
+    <td class="td-r">0</td>
+    <td class="td-r">6.64%</td>
+    <td class="td-r">—</td>
+    <td class="td-r val-green">—</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;choco&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;mocha&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">mocha</td>
+    <td class="td-r">15</td>
+    <td class="td-r">7</td>
+    <td class="td-r">6.17</td>
+    <td class="td-r">18</td>
+    <td class="td-r">0</td>
+    <td class="td-r">6.64%</td>
+    <td class="td-r">—</td>
+    <td class="td-r val-green">—</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;mocha&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;12&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">12</td>
+    <td class="td-r">17</td>
+    <td class="td-r">10</td>
+    <td class="td-r">5.72</td>
+    <td class="td-r">19</td>
+    <td class="td-r">3</td>
+    <td class="td-r">2.47%</td>
+    <td class="td-r">15.79%</td>
+    <td class="td-r val-green">19.7%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;12&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;butterfly&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">butterfly</td>
+    <td class="td-r">12</td>
+    <td class="td-r">10</td>
+    <td class="td-r">4.87</td>
+    <td class="td-r">12</td>
+    <td class="td-r">0</td>
+    <td class="td-r">9.02%</td>
+    <td class="td-r">—</td>
+    <td class="td-r val-green">—</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;butterfly&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;sling&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">sling</td>
+    <td class="td-r">14</td>
+    <td class="td-r">9</td>
+    <td class="td-r">4.63</td>
+    <td class="td-r">15</td>
+    <td class="td-r">0</td>
+    <td class="td-r">2.65%</td>
+    <td class="td-r">—</td>
+    <td class="td-r val-green">—</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;sling&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;handbags&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">handbags</td>
+    <td class="td-r">11</td>
+    <td class="td-r">7</td>
+    <td class="td-r">4.05</td>
+    <td class="td-r">13</td>
+    <td class="td-r">1</td>
+    <td class="td-r">9.03%</td>
+    <td class="td-r">7.69%</td>
+    <td class="td-r val-green">40.5%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;handbags&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;ages&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">ages</td>
+    <td class="td-r">11</td>
+    <td class="td-r">6</td>
+    <td class="td-r">3.86</td>
+    <td class="td-r">12</td>
+    <td class="td-r">2</td>
+    <td class="td-r">2.73%</td>
+    <td class="td-r">16.67%</td>
+    <td class="td-r val-green">20.3%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;ages&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;pink&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">pink</td>
+    <td class="td-r">11</td>
+    <td class="td-r">11</td>
+    <td class="td-r">3.78</td>
+    <td class="td-r">14</td>
+    <td class="td-r">1</td>
+    <td class="td-r">14.43%</td>
+    <td class="td-r">7.14%</td>
+    <td class="td-r val-green">37.8%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;pink&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;cute&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">cute</td>
+    <td class="td-r">10</td>
+    <td class="td-r">9</td>
+    <td class="td-r">3.19</td>
+    <td class="td-r">11</td>
+    <td class="td-r">0</td>
+    <td class="td-r">15.07%</td>
+    <td class="td-r">—</td>
+    <td class="td-r val-green">—</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;cute&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;panda&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">panda</td>
+    <td class="td-r">7</td>
+    <td class="td-r">7</td>
+    <td class="td-r">2.67</td>
+    <td class="td-r">8</td>
+    <td class="td-r">1</td>
+    <td class="td-r">25.81%</td>
+    <td class="td-r">12.50%</td>
+    <td class="td-r val-green">26.7%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;panda&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;gifts&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">gifts</td>
+    <td class="td-r">7</td>
+    <td class="td-r">5</td>
+    <td class="td-r">2.58</td>
+    <td class="td-r">8</td>
+    <td class="td-r">0</td>
+    <td class="td-r">40.00%</td>
+    <td class="td-r">—</td>
+    <td class="td-r val-green">—</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;gifts&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;ni&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">ni</td>
+    <td class="td-r">7</td>
+    <td class="td-r">3</td>
+    <td class="td-r">2.53</td>
+    <td class="td-r">8</td>
+    <td class="td-r">1</td>
+    <td class="td-r">1.46%</td>
+    <td class="td-r">12.50%</td>
+    <td class="td-r val-green">25.3%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;ni&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;carteras&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">carteras</td>
+    <td class="td-r">6</td>
+    <td class="td-r">2</td>
+    <td class="td-r">2.01</td>
+    <td class="td-r">7</td>
+    <td class="td-r">2</td>
+    <td class="td-r">1.31%</td>
+    <td class="td-r">28.57%</td>
+    <td class="td-r val-green">10.1%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;carteras&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;easter&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">easter</td>
+    <td class="td-r">6</td>
+    <td class="td-r">6</td>
+    <td class="td-r">1.93</td>
+    <td class="td-r">6</td>
+    <td class="td-r">1</td>
+    <td class="td-r">8.96%</td>
+    <td class="td-r">16.67%</td>
+    <td class="td-r val-green">19.3%</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;easter&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr><tr onclick="expandRoot(&#39;pack&#39;)" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">pack</td>
+    <td class="td-r">6</td>
+    <td class="td-r">5</td>
+    <td class="td-r">1.89</td>
+    <td class="td-r">7</td>
+    <td class="td-r">0</td>
+    <td class="td-r">3.95%</td>
+    <td class="td-r">—</td>
+    <td class="td-r val-green">—</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px" onchange="setTag(&#39;pack&#39;,this.value)">
+        <option value="" selected="">— 标签 —</option><option value="核心词">核心词</option><option value="长尾词">长尾词</option><option value="品牌词">品牌词</option><option value="竞品词">竞品词</option><option value="场景词">场景词</option><option value="否定候选">否定候选</option>
+      </select>
+    </td>
+  </tr></tbody></table></div>
+    <div class="pg" id="p2Pg"><span>第 1/7 页 · 193 条</span><button class="pg-btn on" onclick="(n=&gt;{p2Page=n;renderP2Table()})(1)">1</button><button class="pg-btn " onclick="(n=&gt;{p2Page=n;renderP2Table()})(2)">2</button><button class="pg-btn " onclick="(n=&gt;{p2Page=n;renderP2Table()})(3)">3</button><button class="pg-btn" onclick="(n=&gt;{p2Page=n;renderP2Table()})(2)">›</button></div>
+  </div>
+
+  <!-- Expanded row detail -->
+  <div class="tbl-wrap" id="rootDetailWrap" style="display:none">
+    <div class="tbl-head">
+      <span class="tbl-title" id="rootDetailTitle">词根详情</span>
+    </div>
+    <div class="tbl-scroll"><table><thead id="rdHead"></thead><tbody id="rdBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- PAGE 3: Optimization Suggestions -->
+<div class="page active" id="page2" style="display: block;">
+  <div class="metrics-row" id="p3Metrics"><div class="metric-card"><div class="metric-label">TOTAL SPEND</div><div class="metric-val val-red">145.33</div></div><div class="metric-card"><div class="metric-label">REVENUE</div><div class="metric-val val-accent">558.47</div></div><div class="metric-card"><div class="metric-label">ACOS</div><div class="metric-val val-green">26.0%</div></div><div class="metric-card"><div class="metric-label">ROAS</div><div class="metric-val val-green">3.84x</div></div><div class="metric-card"><div class="metric-label">AVG CTR</div><div class="metric-val val-blue">3.29%</div></div><div class="metric-card"><div class="metric-label">AVG CVR</div><div class="metric-val val-green">9.76%</div></div><div class="metric-card"><div class="metric-label">AVG CPC</div><div class="metric-val val-amber">0.27</div></div><div class="metric-card"><div class="metric-label">浪费词数</div><div class="metric-val val-red">0</div></div><div class="metric-card"><div class="metric-label">明星词数</div><div class="metric-val val-green">40</div></div></div>
+
+  <div class="sec-head">
+    <span class="sec-title">📋 Portfolio 优化摘要</span>
+    <span class="sec-sub" id="p3PortfolioName">CM001</span>
+  </div>
+
+  <div class="suggest-grid">
+    <!-- Score overview -->
+    <div class="suggest-card">
+      <div class="suggest-card-title">🏆 账户健康评分</div>
+      <div id="scorePanel" style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+    <div class="score-ring" style="color:var(--green);border-color:var(--green)">86</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3);min-width:60px;font-family:var(--mono)">ACOS效率</span>
+        <div style="flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden">
+          <div style="width:75%;height:100%;background:var(--amber);border-radius:3px"></div>
+        </div>
+        <span style="font-size:11px;font-family:var(--mono);color:var(--amber)">75</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3);min-width:60px;font-family:var(--mono)">点击率CTR</span>
+        <div style="flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden">
+          <div style="width:90%;height:100%;background:var(--green);border-radius:3px"></div>
+        </div>
+        <span style="font-size:11px;font-family:var(--mono);color:var(--green)">90</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3);min-width:60px;font-family:var(--mono)">转化率CVR</span>
+        <div style="flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden">
+          <div style="width:90%;height:100%;background:var(--green);border-radius:3px"></div>
+        </div>
+        <span style="font-size:11px;font-family:var(--mono);color:var(--green)">90</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3);min-width:60px;font-family:var(--mono)">词质量</span>
+        <div style="flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden">
+          <div style="width:90%;height:100%;background:var(--green);border-radius:3px"></div>
+        </div>
+        <span style="font-size:11px;font-family:var(--mono);color:var(--green)">90</span>
+      </div>
+    </div></div>
+    </div>
+    <!-- Key numbers -->
+    <div class="suggest-card">
+      <div class="suggest-card-title">📊 关键指标快照</div>
+      <div id="snapPanel">
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="color:var(--text2);font-family:var(--mono)">总消耗</span>
+      <span class="val " style="font-family:var(--mono);font-weight:600">145.33</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="color:var(--text2);font-family:var(--mono)">销售额/收入</span>
+      <span class="val " style="font-family:var(--mono);font-weight:600">558.47</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="color:var(--text2);font-family:var(--mono)">整体ACOS</span>
+      <span class="val val-green" style="font-family:var(--mono);font-weight:600">26.0%</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="color:var(--text2);font-family:var(--mono)">整体ROAS</span>
+      <span class="val val-green" style="font-family:var(--mono);font-weight:600">3.84x</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="color:var(--text2);font-family:var(--mono)">搜索词数量</span>
+      <span class="val " style="font-family:var(--mono);font-weight:600">426</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="color:var(--text2);font-family:var(--mono)">明星词 / 浪费词</span>
+      <span class="val " style="font-family:var(--mono);font-weight:600">40 / 0</span>
+    </div></div>
+    </div>
+
+    <!-- High priority -->
+    <div class="suggest-card suggest-wide" id="highPriority">
+      <div class="suggest-card-title">🔴 高优先级 — 立即处理</div>
+      <div id="suggestHigh"><div style="color:var(--text3);font-size:12px;padding:8px 0">暂无该优先级建议 ✓</div></div>
+    </div>
+    <!-- Medium priority -->
+    <div class="suggest-card suggest-wide" id="medPriority">
+      <div class="suggest-card-title">🟡 中优先级 — 本周优化</div>
+      <div id="suggestMed">
+    <div class="suggest-item priority-med">
+      <span class="suggest-icon">🚀</span>
+      <div class="suggest-body">
+        <div class="suggest-action">明星词预算占比偏低，建议增加投放</div>
+        <div class="suggest-detail">明星词消耗占比仅 8.9%（建议≥30%），可对这些高ROI词提价10-20%扩量。<br><span class="suggest-kw">涉及：6 year okd cheetah purse、7yr old girl purse、baby purse、carteras de nina、carteras para niñas</span></div>
+      </div>
+    </div></div>
+    </div>
+    <!-- Low priority -->
+    <div class="suggest-card suggest-wide" id="lowPriority">
+      <div class="suggest-card-title">🟢 低优先级 — 持续优化</div>
+      <div id="suggestLow">
+    <div class="suggest-item priority-low">
+      <span class="suggest-icon">🌱</span>
+      <div class="suggest-body">
+        <div class="suggest-action">关注 1 个潜力词，测试加大预算</div>
+        <div class="suggest-detail">这些词CTR和CVR表现良好但消耗较低，可小幅提价观察规模化潜力。<br><span class="suggest-kw">涉及：purse for girls</span></div>
+      </div>
+    </div>
+    <div class="suggest-item priority-low">
+      <span class="suggest-icon">📈</span>
+      <div class="suggest-body">
+        <div class="suggest-action">账户整体曝光偏低，考虑扩展词库</div>
+        <div class="suggest-detail">平均每词展示量偏低，可通过搜索词报告挖掘新词、拓展长尾词覆盖，或适当提高出价。</div>
+      </div>
+    </div>
+    <div class="suggest-item priority-low">
+      <span class="suggest-icon">📋</span>
+      <div class="suggest-body">
+        <div class="suggest-action">定期（每周）审查搜索词报告</div>
+        <div class="suggest-detail">建议每周下载搜索词报告，将高转化新词添加为精确匹配，低质量词加入否定，持续净化流量。</div>
+      </div>
+    </div></div>
+    </div>
+
+    <!-- Waste keywords -->
+    <div class="suggest-card suggest-wide">
+      <div class="suggest-card-title">💸 建议否定 / 暂停的词</div>
+      <div class="tbl-scroll" style="max-height:300px">
+        <table><thead id="negHead"><tr><th>搜索词</th><th>消耗</th><th>订单</th><th>ACOS%</th><th>建议操作</th></tr></thead><tbody id="negBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Star keywords -->
+    <div class="suggest-card suggest-wide">
+      <div class="suggest-card-title">⭐ 建议加大投放的词</div>
+      <div class="tbl-scroll" style="max-height:300px">
+        <table><thead id="starHead"><tr><th>搜索词</th><th>消耗</th><th>订单</th><th>ACOS%</th><th>ROAS</th><th>建议操作</th></tr></thead><tbody id="starBody"><tr>
+    <td class="td-kw">purse girly</td>
+    <td class="td-r">0.36</td>
+    <td class="td-r">4</td>
+    <td class="td-r val-green">0.9%</td>
+    <td class="td-r val-green">108.22x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">childs purse for 4 year old</td>
+    <td class="td-r">0.48</td>
+    <td class="td-r">3</td>
+    <td class="td-r val-green">1.3%</td>
+    <td class="td-r val-green">79.10x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">girls purses age 4-6</td>
+    <td class="td-r">0.36</td>
+    <td class="td-r">2</td>
+    <td class="td-r val-green">2.1%</td>
+    <td class="td-r val-green">48.57x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">purse for girls</td>
+    <td class="td-r">0.37</td>
+    <td class="td-r">3</td>
+    <td class="td-r val-green">18.4%</td>
+    <td class="td-r val-green">5.42x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">girls purses age 4-6</td>
+    <td class="td-r">0.36</td>
+    <td class="td-r">2</td>
+    <td class="td-r val-green">1.8%</td>
+    <td class="td-r val-green">55.50x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">toddler cross body bag 2-4 years old girls</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">2</td>
+    <td class="td-r val-green">2.8%</td>
+    <td class="td-r val-green">35.15x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">toddler girl purse 4 year old</td>
+    <td class="td-r">0.23</td>
+    <td class="td-r">2</td>
+    <td class="td-r val-green">1.2%</td>
+    <td class="td-r val-green">82.52x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">toddler purse 2 year old with adjustable strap</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">1.7%</td>
+    <td class="td-r val-green">59.22x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">purse horse</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">1.8%</td>
+    <td class="td-r val-green">55.52x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">handbag for 4 year old girl to carry stuffed animals</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">1.9%</td>
+    <td class="td-r val-green">51.81x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">crossbody for girls</td>
+    <td class="td-r">0.37</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">2.8%</td>
+    <td class="td-r val-green">35.11x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">purses for girls</td>
+    <td class="td-r">0.37</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">14.2%</td>
+    <td class="td-r val-green">7.02x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">toddler zipper crossbody purse nylon</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">2.1%</td>
+    <td class="td-r val-green">48.11x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">7yr old girl purse</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">2.3%</td>
+    <td class="td-r val-green">44.41x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">6 year okd cheetah purse</td>
+    <td class="td-r">0.36</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">3.6%</td>
+    <td class="td-r val-green">27.75x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">baby purse</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">2.7%</td>
+    <td class="td-r val-green">37.00x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">carteras de nina</td>
+    <td class="td-r">0.22</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">2.2%</td>
+    <td class="td-r val-green">45.41x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">carteras para niñas</td>
+    <td class="td-r">0.37</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">3.7%</td>
+    <td class="td-r val-green">27.00x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">crossbody bag girls</td>
+    <td class="td-r">0.37</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">7.4%</td>
+    <td class="td-r val-green">13.50x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">easter purse for girls</td>
+    <td class="td-r">0.37</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">3.7%</td>
+    <td class="td-r val-green">27.00x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">fun kids purse</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">2.7%</td>
+    <td class="td-r val-green">37.00x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">girl purses for kids 8-10</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">2.7%</td>
+    <td class="td-r val-green">37.00x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">girls crossbody purse ages 8-12</td>
+    <td class="td-r">0.37</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">3.7%</td>
+    <td class="td-r val-green">27.00x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">girls crossbody purse panda</td>
+    <td class="td-r">0.36</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">3.6%</td>
+    <td class="td-r val-green">27.75x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">girls flower purse</td>
+    <td class="td-r">0.37</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">3.7%</td>
+    <td class="td-r val-green">27.00x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">girls pink purse</td>
+    <td class="td-r">0.36</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">3.6%</td>
+    <td class="td-r val-green">27.75x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">girls purses age 10-12</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">2.7%</td>
+    <td class="td-r val-green">37.00x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">girls' handbags</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">5.4%</td>
+    <td class="td-r val-green">18.50x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">initial purse for little girls</td>
+    <td class="td-r">0.27</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">2.7%</td>
+    <td class="td-r val-green">37.00x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr><tr>
+    <td class="td-kw">little girl purses age 7</td>
+    <td class="td-r">0.36</td>
+    <td class="td-r">1</td>
+    <td class="td-r val-green">3.6%</td>
+    <td class="td-r val-green">27.75x</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading" id="loading"><div class="spin"></div><div class="load-msg" id="loadMsg">读取文件…</div></div>
+<div class="toast" id="toast">✓ 已加载 20317 行</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let rawRows=[], colMap={}, mappedRows=[], filteredRows=[];
+let rootTags={};   // rootWord -> tag string
+let charts={};
+let p1Page=1, p2Page=1;
+const PS=30;
+let p2SortCol='spend', p2SortDir=-1;
+let p1SortCol='spend', p1SortDir=-1;
+let expandedRoot=null;
+
+// ============================================================
+// FIELD DEFINITIONS
+// ============================================================
+const FIELDS=[
+  {key:'portfolio',   hints:['portfolio','组合','product portfolio']},
+  {key:'campaign',    hints:['campaign','活动','广告活动','campaignname']},
+  {key:'adgroup',     hints:['adgroup','ad group','广告组','adgroupname','ad_group']},
+  {key:'searchterm',  hints:['search term','搜索词','search query','keyword','关键词','词','searchterm','customer search term']},
+  {key:'matchtype',   hints:['match type','匹配类型','matchtype']},
+  {key:'impressions', hints:['impressions','展示','曝光','impr']},
+  {key:'clicks',      hints:['clicks','点击']},
+  {key:'spend',       hints:['spend','cost','消耗','花费','费用']},
+  {key:'orders',      hints:['orders','转化','conversions','订单','conv','purchases','unitsordered']},
+  {key:'revenue',     hints:['revenue','sales','gmv','销售额','转化金额','value','attributedsales']},
+  {key:'acos',        hints:['acos','acos%']},
+  {key:'roas',        hints:['roas','roi']},
+  {key:'cpc',         hints:['cpc','单次点击']},
+  {key:'ctr',         hints:['ctr','点击率']},
+];
+
+// ============================================================
+// DRAG & DROP
+// ============================================================
+const dz=document.getElementById('dropZone');
+dz.addEventListener('click',()=>document.getElementById('fi').click());
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag-over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+
+// ============================================================
+// FILE HANDLING
+// ============================================================
+function handleFile(file){
+  if(!file)return;
+  showLoad('读取文件…');
+  const ext=file.name.split('.').pop().toLowerCase();
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      let wb;
+      if(ext==='csv') wb=XLSX.read(e.target.result,{type:'string',raw:false});
+      else wb=XLSX.read(e.target.result,{type:'binary'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      rawRows=XLSX.utils.sheet_to_json(ws,{defval:''});
+      if(!rawRows.length){hideLoad();toast('文件为空');return;}
+      autoMap();
+      buildMapped();
+      populateFilters();
+      applyGlobalFilter();
+      document.getElementById('uploadScreen').style.display='none';
+      document.getElementById('navTabs').style.display='flex';
+      document.getElementById('filterBar').style.display='flex';
+      document.getElementById('fileInfo').textContent=`${file.name}  ·  ${rawRows.length} 行`;
+      switchTab(0);
+      hideLoad();
+      toast(`✓ 已加载 ${rawRows.length} 行`);
+    }catch(err){hideLoad();toast('解析失败: '+err.message)}
+  };
+  if(ext==='csv') reader.readAsText(file,'UTF-8');
+  else reader.readAsBinaryString(file);
+}
+
+function autoMap(){
+  const cols=Object.keys(rawRows[0]);
+  colMap={};
+  FIELDS.forEach(f=>{
+    for(const col of cols){
+      const c=col.toLowerCase().replace(/[\s_\-()]/g,'');
+      if(f.hints.some(h=>c.includes(h.replace(/[\s_\-]/g,'')))){
+        colMap[f.key]=col; break;
+      }
+    }
+  });
+}
+
+function gN(row,key){
+  if(!colMap[key]) return 0;
+  const v=row[colMap[key]];
+  if(v===''||v===null||v===undefined) return 0;
+  return parseFloat(String(v).replace(/[,%$¥￥]/g,''))||0;
+}
+function gS(row,key){
+  if(!colMap[key]) return '';
+  return String(row[colMap[key]]||'').trim();
+}
+
+function buildMapped(){
+  mappedRows=rawRows.map(row=>{
+    const impr=gN(row,'impressions'), clicks=gN(row,'clicks');
+    const spend=gN(row,'spend'), orders=gN(row,'orders');
+    const revenue=gN(row,'revenue');
+    let cpc=gN(row,'cpc'); if(!cpc&&clicks>0) cpc=spend/clicks;
+    let ctr=gN(row,'ctr');
+    if(!ctr&&impr>0) ctr=clicks/impr*100;
+    else if(ctr<=1&&ctr>0) ctr*=100;
+    let cvr=orders>0&&clicks>0?orders/clicks*100:0;
+    let acos=gN(row,'acos');
+    if(!acos&&revenue>0&&spend>0) acos=spend/revenue*100;
+    else if(acos<=1&&acos>0) acos*=100;
+    let roas=gN(row,'roas');
+    if(!roas&&spend>0&&revenue>0) roas=revenue/spend;
+    const perf=calcPerf({spend,clicks,orders,acos,ctr,cvr,roas});
+    return{
+      portfolio:gS(row,'portfolio')||'(无Portfolio)',
+      campaign:gS(row,'campaign')||'(无Campaign)',
+      adgroup:gS(row,'adgroup')||'(无AdGroup)',
+      searchterm:gS(row,'searchterm'),
+      matchtype:gS(row,'matchtype'),
+      impressions:impr,clicks,spend,orders,revenue,cpc,ctr,cvr,acos,roas,perf
+    };
+  }).filter(r=>r.searchterm);
+}
+
+function calcPerf({spend,clicks,orders,acos,ctr,cvr,roas}){
+  if(spend>0&&orders>0&&(acos<20||roas>4)) return 'star';
+  if(clicks>5&&cvr>3&&spend<50) return 'potential';
+  if(spend>30&&orders===0) return 'waste';
+  if(ctr>0&&ctr<0.3) return 'lowctr';
+  if(acos>100&&orders>0) return 'highacos';
+  return 'normal';
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function populateFilters(){
+  const portfolios=[...new Set(mappedRows.map(r=>r.portfolio).filter(Boolean))].sort();
+  const sel=id=>document.getElementById(id);
+  sel('fPortfolio').innerHTML='<option value="">全部 Portfolio</option>'+portfolios.map(p=>`<option>${esc(p)}</option>`).join('');
+  updateCampaignOptions();
+}
+
+function updateCampaignOptions(){
+  const pv=document.getElementById('fPortfolio').value;
+  const rows=pv?mappedRows.filter(r=>r.portfolio===pv):mappedRows;
+  const camps=[...new Set(rows.map(r=>r.campaign))].sort();
+  document.getElementById('fCampaign').innerHTML='<option value="">全部 Campaign</option>'+camps.map(c=>`<option>${esc(c)}</option>`).join('');
+  updateAdGroupOptions();
+}
+
+function updateAdGroupOptions(){
+  const pv=document.getElementById('fPortfolio').value;
+  const cv=document.getElementById('fCampaign').value;
+  let rows=mappedRows;
+  if(pv) rows=rows.filter(r=>r.portfolio===pv);
+  if(cv) rows=rows.filter(r=>r.campaign===cv);
+  const groups=[...new Set(rows.map(r=>r.adgroup))].sort();
+  document.getElementById('fAdGroup').innerHTML='<option value="">全部 Ad Group</option>'+groups.map(g=>`<option>${esc(g)}</option>`).join('');
+}
+
+function applyGlobalFilter(){
+  const pv=document.getElementById('fPortfolio').value;
+  const cv=document.getElementById('fCampaign').value;
+  const gv=document.getElementById('fAdGroup').value;
+  updateCampaignOptions();
+  if(cv) document.getElementById('fCampaign').value=cv;
+  updateAdGroupOptions();
+  if(gv) document.getElementById('fAdGroup').value=gv;
+  filteredRows=mappedRows.filter(r=>{
+    if(pv&&r.portfolio!==pv) return false;
+    if(cv&&r.campaign!==cv) return false;
+    if(gv&&r.adgroup!==gv) return false;
+    return true;
+  });
+  document.getElementById('filterCount').textContent=filteredRows.length+' 条';
+  const tab=document.querySelector('.nav-tab.active');
+  if(tab) refreshCurrentTab(parseInt(tab.dataset.tab));
+}
+
+function refreshCurrentTab(t){
+  if(t===0) renderPage1();
+  else if(t===1) renderPage2();
+  else if(t===2) renderPage3();
+}
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchTab(t){
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.toggle('active',parseInt(el.dataset.tab)===t));
+  document.querySelectorAll('.page').forEach((el,i)=>{el.style.display=i===t?'block':'none';el.classList.toggle('active',i===t)});
+  refreshCurrentTab(t);
+}
+
+// ============================================================
+// PAGE 1 — SEARCH TERM ANALYSIS
+// ============================================================
+let p1Filtered=[];
+function renderPage1(){
+  const rows=filteredRows;
+  // Metrics
+  const sumOf=k=>rows.reduce((s,r)=>s+(r[k]||0),0);
+  const totalSpend=sumOf('spend'), totalClicks=sumOf('clicks');
+  const totalImpr=sumOf('impressions'), totalOrders=sumOf('orders');
+  const totalRev=sumOf('revenue');
+  const avgAcos=totalRev>0?totalSpend/totalRev*100:0;
+  const avgCtr=totalImpr>0?totalClicks/totalImpr*100:0;
+  const avgCvr=totalClicks>0?totalOrders/totalClicks*100:0;
+  const starCount=rows.filter(r=>r.perf==='star').length;
+  const wasteCount=rows.filter(r=>r.perf==='waste').length;
+
+  document.getElementById('p1Metrics').innerHTML=[
+    {l:'TOTAL SPEND',v:fmtMoney(totalSpend),c:'val-red'},
+    {l:'TOTAL CLICKS',v:fmtK(totalClicks),c:'val-blue'},
+    {l:'IMPRESSIONS',v:fmtK(totalImpr),c:''},
+    {l:'ORDERS',v:fmtInt(totalOrders),c:'val-green'},
+    {l:'REVENUE',v:totalRev>0?fmtMoney(totalRev):'—',c:'val-accent'},
+    {l:'AVG ACOS',v:avgAcos>0?avgAcos.toFixed(1)+'%':'—',c:avgAcos>50?'val-red':'val-green'},
+    {l:'AVG CTR',v:avgCtr.toFixed(2)+'%',c:'val-blue'},
+    {l:'AVG CVR',v:avgCvr.toFixed(2)+'%',c:'val-green'},
+    {l:'KEYWORDS',v:rows.length,c:''},
+    {l:'⭐ STAR',v:starCount,c:'val-green'},
+    {l:'💸 WASTE',v:wasteCount,c:'val-red'},
+  ].map(m=>`<div class="metric-card"><div class="metric-label">${m.l}</div><div class="metric-val ${m.c}">${m.v}</div></div>`).join('');
+
+  // Charts
+  destroyChart('cSpend');destroyChart('cScatter');destroyChart('cMulti');
+  const top15=[...rows].sort((a,b)=>b.spend-a.spend).slice(0,15);
+  const top20=[...rows].sort((a,b)=>b.spend-a.spend).slice(0,20);
+
+  charts.cSpend=new Chart(document.getElementById('cSpend'),{
+    type:'bar',
+    data:{labels:top15.map(r=>trunc(r.searchterm,14)),datasets:[{
+      label:'消耗',data:top15.map(r=>+r.spend.toFixed(2)),
+      backgroundColor:'rgba(200,96,42,.7)',borderRadius:3
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}},y:{ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}}}}
+  });
+
+  const scDat=rows.filter(r=>r.ctr>0||r.cvr>0).map(r=>({x:+r.ctr.toFixed(2),y:+r.cvr.toFixed(2),label:r.searchterm,spend:r.spend,perf:r.perf}));
+  const perfColor={star:'rgba(45,125,82,.75)',potential:'rgba(30,95,168,.75)',waste:'rgba(184,48,48,.75)',lowctr:'rgba(160,107,10,.75)',highacos:'rgba(107,63,168,.75)',normal:'rgba(160,156,147,.5)'};
+  charts.cScatter=new Chart(document.getElementById('cScatter'),{
+    type:'scatter',
+    data:{datasets:[{data:scDat,backgroundColor:scDat.map(d=>perfColor[d.perf]||perfColor.normal),pointRadius:scDat.map(d=>Math.min(3+Math.sqrt(d.spend)*.1,12))}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>[trunc(c.raw.label,22),`CTR:${c.raw.x}%  CVR:${c.raw.y}%`]}}},
+      scales:{x:{title:{display:true,text:'CTR%',color:'#a09a93',font:{size:10}},ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}},
+              y:{title:{display:true,text:'CVR%',color:'#a09a93',font:{size:10}},ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}}}}
+  });
+
+  const hasRev=top20.some(r=>r.revenue>0);
+  const ds=[
+    {label:'消耗',data:top20.map(r=>+r.spend.toFixed(2)),backgroundColor:'rgba(200,96,42,.7)',borderRadius:2,yAxisID:'y'},
+    {label:'订单',data:top20.map(r=>r.orders),backgroundColor:'rgba(45,125,82,.7)',borderRadius:2,yAxisID:'y1'},
+  ];
+  if(hasRev) ds.push({label:'销售额',data:top20.map(r=>+r.revenue.toFixed(2)),backgroundColor:'rgba(30,95,168,.5)',borderRadius:2,yAxisID:'y'});
+  charts.cMulti=new Chart(document.getElementById('cMulti'),{
+    type:'bar',
+    data:{labels:top20.map(r=>trunc(r.searchterm,10)),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b6560',font:{size:11},boxWidth:10,padding:14}}},
+      scales:{x:{ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},
+              y:{position:'left',ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}},
+              y1:{position:'right',grid:{drawOnChartArea:false},ticks:{color:'#a09a93',font:{size:10}}}}}
+  });
+
+  p1Page=1; p1Filtered=[...rows]; renderP1Table();
+}
+
+function renderP1Table(){
+  const perf=document.getElementById('p1PerfFilter').value;
+  const search=document.getElementById('p1Search').value.toLowerCase();
+  p1Filtered=filteredRows.filter(r=>{
+    if(perf&&r.perf!==perf) return false;
+    if(search&&!r.searchterm.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  const dir=p1SortDir;
+  p1Filtered.sort((a,b)=>{
+    const av=a[p1SortCol],bv=b[p1SortCol];
+    return typeof av==='string'?av.localeCompare(bv)*dir:(av-bv)*dir;
+  });
+  const start=(p1Page-1)*PS, page=p1Filtered.slice(start,start+PS);
+  const hasCtr=filteredRows.some(r=>r.ctr>0), hasCvr=filteredRows.some(r=>r.cvr>0);
+  const hasAcos=filteredRows.some(r=>r.acos>0), hasRoas=filteredRows.some(r=>r.roas>0);
+  const hasMT=filteredRows.some(r=>r.matchtype);
+
+  const cols=[
+    {k:'searchterm',l:'搜索词'},
+    hasMT&&{k:'matchtype',l:'匹配'},
+    {k:'campaign',l:'Campaign'},
+    {k:'adgroup',l:'Ad Group'},
+    {k:'impressions',l:'展示'},
+    {k:'clicks',l:'点击'},
+    {k:'spend',l:'消耗'},
+    {k:'orders',l:'订单'},
+    filteredRows.some(r=>r.revenue>0)&&{k:'revenue',l:'销售额'},
+    hasCtr&&{k:'ctr',l:'CTR%'},
+    hasCvr&&{k:'cvr',l:'CVR%'},
+    hasAcos&&{k:'acos',l:'ACOS%'},
+    hasRoas&&{k:'roas',l:'ROAS'},
+    {k:'perf',l:'状态'},
+  ].filter(Boolean);
+
+  document.getElementById('p1Head').innerHTML=`<tr>${cols.map(c=>`<th class="${p1SortCol===c.k?'sorted':''}" onclick="sortP1('${c.k}')">${c.l}</th>`).join('')}</tr>`;
+  const perfLabels={star:['⭐ 明星词','pill-green'],potential:['🔥 潜力词','pill-blue'],waste:['💸 浪费词','pill-red'],lowctr:['📉 低CTR','pill-amber'],highacos:['🔴 高ACOS','pill-purple'],normal:['— 普通','pill-grey']};
+  document.getElementById('p1Body').innerHTML=page.map(r=>`<tr>${cols.map(c=>{
+    if(c.k==='searchterm') return `<td class="td-kw" title="${esc(r.searchterm)}">${esc(r.searchterm)}</td>`;
+    if(c.k==='perf'){const[t,cls]=perfLabels[r.perf]||perfLabels.normal;return`<td><span class="pill ${cls}">${t}</span></td>`;}
+    if(c.k==='campaign'||c.k==='adgroup') return`<td class="td-kw" title="${esc(r[c.k])}">${trunc(esc(r[c.k]),18)}</td>`;
+    if(c.k==='matchtype') return`<td>${r.matchtype||'—'}</td>`;
+    if(c.k==='spend'||c.k==='revenue') return`<td class="td-r">${fmtMoney(r[c.k])}</td>`;
+    if(c.k==='ctr'||c.k==='cvr'||c.k==='acos') return`<td class="td-r">${r[c.k]>0?r[c.k].toFixed(2)+'%':'—'}</td>`;
+    if(c.k==='roas') return`<td class="td-r">${r.roas>0?r.roas.toFixed(2)+'x':'—'}</td>`;
+    if(c.k==='cpc') return`<td class="td-r">${r.cpc>0?fmtMoney(r.cpc):'—'}</td>`;
+    return`<td class="td-r">${fmtInt(r[c.k])}</td>`;
+  }).join('')}</tr>`).join('');
+  renderPg('p1Pg',p1Filtered.length,p1Page,n=>{p1Page=n;renderP1Table()});
+}
+function sortP1(k){if(p1SortCol===k)p1SortDir*=-1;else{p1SortCol=k;p1SortDir=-1;}p1Page=1;renderP1Table();}
+
+// ============================================================
+// PAGE 2 — WORD FREQUENCY & ROOT CLUSTERING
+// ============================================================
+const STOPWORDS=new Set(['a','an','the','and','or','for','of','in','on','at','to','is','are','was','were','with','it','its','this','that','by','be','as','from','my','our','your','their','i','we','you','he','she','they','not','no','up','do','does','did','but','so','if','all','can','get','too','via','vs','per','set','new','pro','max','kit','big','top','hot','fit','use','has','have','had','vs','than','more','less','best','good','great','high','low','free','fast','long','side','back','full','anti','non','super','ultra','mini','micro','extra','multi','plus']);
+
+function tokenize(text){
+  return text.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOPWORDS.has(w));
+}
+
+let rootData=[];
+function buildRootData(){
+  const map={};
+  filteredRows.forEach(r=>{
+    const words=tokenize(r.searchterm);
+    words.forEach(w=>{
+      if(!map[w]) map[w]={word:w,count:0,spend:0,clicks:0,orders:0,impressions:0,revenue:0,terms:[]};
+      map[w].count++;
+      map[w].spend+=r.spend;
+      map[w].clicks+=r.clicks;
+      map[w].orders+=r.orders;
+      map[w].impressions+=r.impressions;
+      map[w].revenue+=r.revenue;
+      if(!map[w].terms.includes(r.searchterm)) map[w].terms.push(r.searchterm);
+    });
+  });
+  rootData=Object.values(map).sort((a,b)=>b.spend-a.spend);
+  rootData.forEach(r=>{
+    r.ctr=r.impressions>0?r.clicks/r.impressions*100:0;
+    r.cvr=r.clicks>0?r.orders/r.clicks*100:0;
+    r.acos=r.revenue>0?r.spend/r.revenue*100:0;
+    r.cpc=r.clicks>0?r.spend/r.clicks:0;
+    r.roas=r.spend>0&&r.revenue>0?r.revenue/r.spend:0;
+    if(!rootTags[r.word]) rootTags[r.word]='';
+  });
+}
+
+function renderPage2(){
+  buildRootData();
+  // Metrics
+  const total=filteredRows;
+  const uniqWords=rootData.length;
+  const uniqTerms=new Set(total.map(r=>r.searchterm)).size;
+  const avgWordsPerTerm=total.reduce((s,r)=>s+tokenize(r.searchterm).length,0)/(total.length||1);
+  document.getElementById('p2Metrics').innerHTML=[
+    {l:'唯一词根数',v:uniqWords,c:'val-accent'},
+    {l:'搜索词总数',v:uniqTerms,c:'val-blue'},
+    {l:'平均词数/搜索词',v:avgWordsPerTerm.toFixed(1),c:''},
+    {l:'TOP词根消耗',v:rootData.length?fmtMoney(rootData[0].spend):'—',c:'val-red'},
+    {l:'TOP词根',v:rootData.length?rootData[0].word:'—',c:''},
+  ].map(m=>`<div class="metric-card"><div class="metric-label">${m.l}</div><div class="metric-val ${m.c}">${m.v}</div></div>`).join('');
+
+  // Charts
+  destroyChart('cWordBar');destroyChart('cWordPie');destroyChart('cWordAcos');
+  const top20=rootData.slice(0,20);
+  const top10=rootData.slice(0,10);
+
+  charts.cWordBar=new Chart(document.getElementById('cWordBar'),{
+    type:'bar',
+    data:{labels:top20.map(r=>r.word),datasets:[
+      {label:'出现次数',data:top20.map(r=>r.count),backgroundColor:'rgba(30,95,168,.65)',borderRadius:3,yAxisID:'y'},
+      {label:'消耗',data:top20.map(r=>+r.spend.toFixed(2)),backgroundColor:'rgba(200,96,42,.55)',borderRadius:3,yAxisID:'y1'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b6560',font:{size:11},boxWidth:10,padding:14}}},
+      scales:{x:{ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},
+              y:{position:'left',ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}},
+              y1:{position:'right',grid:{drawOnChartArea:false},ticks:{color:'#a09a93',font:{size:10}}}}}
+  });
+
+  const pieColors=['#c8602a','#2d7d52','#1e5fa8','#a06b0a','#6b3fa8','#b83030','#2d7a7a','#7a6030','#507a30','#6b4060'];
+  charts.cWordPie=new Chart(document.getElementById('cWordPie'),{
+    type:'doughnut',
+    data:{labels:top10.map(r=>r.word),datasets:[{data:top10.map(r=>+r.spend.toFixed(2)),backgroundColor:pieColors,borderWidth:1,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#6b6560',font:{size:11},boxWidth:12,padding:10}}}}
+  });
+
+  const acosTop=rootData.filter(r=>r.acos>0).slice(0,15);
+  charts.cWordAcos=new Chart(document.getElementById('cWordAcos'),{
+    type:'bar',indexAxis:'y',
+    data:{labels:acosTop.map(r=>r.word),datasets:[{
+      label:'ACOS%',data:acosTop.map(r=>+r.acos.toFixed(1)),
+      backgroundColor:acosTop.map(r=>r.acos>100?'rgba(184,48,48,.7)':r.acos>50?'rgba(160,107,10,.7)':'rgba(45,125,82,.7)'),borderRadius:3
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}},y:{ticks:{color:'#a09a93',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+
+  p2Page=1; renderP2Table();
+}
+
+let p2Filtered=[];
+function renderP2Table(){
+  const tagFilter=document.getElementById('p2TagFilter').value;
+  const search=document.getElementById('p2Search').value.toLowerCase();
+  p2Filtered=rootData.filter(r=>{
+    if(tagFilter&&rootTags[r.word]!==tagFilter) return false;
+    if(search&&!r.word.includes(search)) return false;
+    return true;
+  });
+  p2Filtered.sort((a,b)=>(a[p2SortCol]-b[p2SortCol])*p2SortDir);
+  const start=(p2Page-1)*PS, page=p2Filtered.slice(start,start+PS);
+  const TAGS=['','核心词','长尾词','品牌词','竞品词','场景词','否定候选'];
+  const tagColor={'核心词':'pill-green','长尾词':'pill-blue','品牌词':'pill-amber','竞品词':'pill-red','场景词':'pill-purple','否定候选':'pill-grey','':'pill-grey'};
+
+  document.getElementById('p2Head').innerHTML=`<tr>
+    ${[['word','词根'],['count','出现次数'],['terms.length','搜索词数'],['spend','消耗'],['clicks','点击'],['orders','订单'],['ctr','CTR%'],['cvr','CVR%'],['acos','ACOS%'],['tag','标签']].map(([k,l])=>
+      `<th class="${p2SortCol===k?'sorted':''}" onclick="sortP2('${k}')">${l}</th>`).join('')}
+  </tr>`;
+
+  document.getElementById('p2Body').innerHTML=page.map(r=>`<tr onclick="expandRoot('${esc(r.word)}')" style="cursor:pointer">
+    <td style="font-weight:600;color:var(--accent)">${r.word}</td>
+    <td class="td-r">${r.count}</td>
+    <td class="td-r">${r.terms.length}</td>
+    <td class="td-r">${fmtMoney(r.spend)}</td>
+    <td class="td-r">${fmtInt(r.clicks)}</td>
+    <td class="td-r">${fmtInt(r.orders)}</td>
+    <td class="td-r">${r.ctr>0?r.ctr.toFixed(2)+'%':'—'}</td>
+    <td class="td-r">${r.cvr>0?r.cvr.toFixed(2)+'%':'—'}</td>
+    <td class="td-r ${r.acos>100?'val-red':r.acos>50?'val-amber':'val-green'}">${r.acos>0?r.acos.toFixed(1)+'%':'—'}</td>
+    <td onclick="event.stopPropagation()">
+      <select class="filter-select" style="padding:2px 6px;font-size:10px;width:80px"
+        onchange="setTag('${esc(r.word)}',this.value)">
+        ${TAGS.map(t=>`<option value="${t}" ${rootTags[r.word]===t?'selected':''}>${t||'— 标签 —'}</option>`).join('')}
+      </select>
+    </td>
+  </tr>`).join('');
+
+  renderPg('p2Pg',p2Filtered.length,p2Page,n=>{p2Page=n;renderP2Table()});
+}
+
+function sortP2(k){if(p2SortCol===k)p2SortDir*=-1;else{p2SortCol=k;p2SortDir=-1;}p2Page=1;renderP2Table();}
+function setTag(word,tag){rootTags[word]=tag;renderP2Table();}
+
+function expandRoot(word){
+  const root=rootData.find(r=>r.word===word);
+  if(!root) return;
+  expandedRoot=word;
+  document.getElementById('rootDetailWrap').style.display='block';
+  document.getElementById('rootDetailTitle').textContent=`词根「${word}」相关搜索词 (${root.terms.length}条)`;
+  const terms=filteredRows.filter(r=>tokenize(r.searchterm).includes(word)).sort((a,b)=>b.spend-a.spend);
+  document.getElementById('rdHead').innerHTML=`<tr><th>搜索词</th><th>展示</th><th>点击</th><th>消耗</th><th>订单</th><th>ACOS%</th><th>状态</th></tr>`;
+  const pMap={star:['⭐ 明星词','pill-green'],potential:['🔥 潜力词','pill-blue'],waste:['💸 浪费词','pill-red'],lowctr:['📉 低CTR','pill-amber'],highacos:['🔴 高ACOS','pill-purple'],normal:['—','pill-grey']};
+  document.getElementById('rdBody').innerHTML=terms.map(r=>{
+    const[t,c]=pMap[r.perf]||pMap.normal;
+    return`<tr><td class="td-kw">${esc(r.searchterm)}</td><td class="td-r">${fmtK(r.impressions)}</td><td class="td-r">${fmtInt(r.clicks)}</td><td class="td-r">${fmtMoney(r.spend)}</td><td class="td-r">${fmtInt(r.orders)}</td><td class="td-r ${r.acos>100?'val-red':r.acos>50?'val-amber':'val-green'}">${r.acos>0?r.acos.toFixed(1)+'%':'—'}</td><td><span class="pill ${c}">${t}</span></td></tr>`;
+  }).join('');
+  document.getElementById('rootDetailWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ============================================================
+// PAGE 3 — OPTIMIZATION SUGGESTIONS
+// ============================================================
+function renderPage3(){
+  const rows=filteredRows;
+  if(!rows.length){['p3Metrics','scorePanel','snapPanel','suggestHigh','suggestMed','suggestLow','negBody','starBody'].forEach(id=>document.getElementById(id).innerHTML='<div style="color:var(--text3);padding:8px;font-size:12px">暂无数据</div>');return;}
+
+  const pv=document.getElementById('fPortfolio').value||'全部 Portfolio';
+  document.getElementById('p3PortfolioName').textContent=pv;
+
+  const sumOf=k=>rows.reduce((s,r)=>s+(r[k]||0),0);
+  const totalSpend=sumOf('spend'),totalClicks=sumOf('clicks'),totalImpr=sumOf('impressions');
+  const totalOrders=sumOf('orders'),totalRev=sumOf('revenue');
+  const overallAcos=totalRev>0?totalSpend/totalRev*100:0;
+  const overallRoas=totalSpend>0&&totalRev>0?totalRev/totalSpend:0;
+  const avgCtr=totalImpr>0?totalClicks/totalImpr*100:0;
+  const avgCvr=totalClicks>0?totalOrders/totalClicks*100:0;
+  const avgCpc=totalClicks>0?totalSpend/totalClicks:0;
+  const starRows=rows.filter(r=>r.perf==='star');
+  const wasteRows=rows.filter(r=>r.perf==='waste');
+  const lowCtrRows=rows.filter(r=>r.perf==='lowctr');
+  const highAcosRows=rows.filter(r=>r.perf==='highacos');
+
+  // Metrics
+  document.getElementById('p3Metrics').innerHTML=[
+    {l:'TOTAL SPEND',v:fmtMoney(totalSpend),c:'val-red'},
+    {l:'REVENUE',v:totalRev>0?fmtMoney(totalRev):'—',c:'val-accent'},
+    {l:'ACOS',v:overallAcos>0?overallAcos.toFixed(1)+'%':'—',c:overallAcos>50?'val-red':'val-green'},
+    {l:'ROAS',v:overallRoas>0?overallRoas.toFixed(2)+'x':'—',c:overallRoas>=2?'val-green':'val-amber'},
+    {l:'AVG CTR',v:avgCtr.toFixed(2)+'%',c:'val-blue'},
+    {l:'AVG CVR',v:avgCvr.toFixed(2)+'%',c:'val-green'},
+    {l:'AVG CPC',v:fmtMoney(avgCpc),c:'val-amber'},
+    {l:'浪费词数',v:wasteCount2(rows),c:'val-red'},
+    {l:'明星词数',v:starRows.length,c:'val-green'},
+  ].map(m=>`<div class="metric-card"><div class="metric-label">${m.l}</div><div class="metric-val ${m.c}">${m.v}</div></div>`).join('');
+
+  // Score
+  const acosScore=overallAcos<=0?60:overallAcos<=25?90:overallAcos<=40?75:overallAcos<=60?55:overallAcos<=80?35:20;
+  const ctrScore=avgCtr>=0.5?90:avgCtr>=0.3?75:avgCtr>=0.1?55:30;
+  const cvrScore=avgCvr>=5?90:avgCvr>=2?75:avgCvr>=0.5?55:30;
+  const wasteRatio=rows.length>0?wasteCount2(rows)/rows.length:0;
+  const wasteScore=wasteRatio<=0.05?90:wasteRatio<=0.15?75:wasteRatio<=0.3?55:30;
+  const overall=Math.round((acosScore+ctrScore+cvrScore+wasteScore)/4);
+  const scoreColor=s=>s>=80?'var(--green)':s>=60?'var(--amber)':'var(--red)';
+
+  document.getElementById('scorePanel').innerHTML=`
+    <div class="score-ring" style="color:${scoreColor(overall)};border-color:${scoreColor(overall)}">${overall}</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      ${[['ACOS效率',acosScore],['点击率CTR',ctrScore],['转化率CVR',cvrScore],['词质量',wasteScore]].map(([l,s])=>`
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3);min-width:60px;font-family:var(--mono)">${l}</span>
+        <div style="flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden">
+          <div style="width:${s}%;height:100%;background:${scoreColor(s)};border-radius:3px"></div>
+        </div>
+        <span style="font-size:11px;font-family:var(--mono);color:${scoreColor(s)}">${s}</span>
+      </div>`).join('')}
+    </div>`;
+
+  // Snapshot
+  const snapItems=[
+    ['总消耗',fmtMoney(totalSpend),''],
+    ['销售额/收入',totalRev>0?fmtMoney(totalRev):'无数据',''],
+    ['整体ACOS',overallAcos>0?overallAcos.toFixed(1)+'%':'无数据',overallAcos>50?'val-red':'val-green'],
+    ['整体ROAS',overallRoas>0?overallRoas.toFixed(2)+'x':'无数据',overallRoas>=2?'val-green':'val-amber'],
+    ['搜索词数量',rows.length,''],
+    ['明星词 / 浪费词',`${starRows.length} / ${wasteCount2(rows)}`,''],
+  ];
+  document.getElementById('snapPanel').innerHTML=snapItems.map(([l,v,c])=>`
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="color:var(--text2);font-family:var(--mono)">${l}</span>
+      <span class="val ${c}" style="font-family:var(--mono);font-weight:600">${v}</span>
+    </div>`).join('');
+
+  // Suggestions
+  const high=[], med=[], low=[];
+
+  // HIGH priority
+  if(wasteCount2(rows)>0){
+    const wasted=rows.filter(r=>r.perf==='waste').reduce((s,r)=>s+r.spend,0);
+    high.push({icon:'🚫',action:`否定 ${wasteCount2(rows)} 个零转化高消耗词`,detail:`累计浪费消耗 ${fmtMoney(wasted)}，建议立即加入否定列表或大幅降低出价，释放预算。`,kws:rows.filter(r=>r.perf==='waste').slice(0,5).map(r=>r.searchterm).join('、')});
+  }
+  if(overallAcos>80&&overallAcos>0){
+    high.push({icon:'⬇️',action:'整体ACOS过高，建议全面降低出价',detail:`当前ACOS ${overallAcos.toFixed(1)}%，远高于健康水位（≤40%）。建议对高ACOS词降价20-30%，检查着陆页转化。`,kws:''});
+  }
+  if(highAcosRows.length>0){
+    high.push({icon:'⚠️',action:`${highAcosRows.length} 个词ACOS>100%，亏损投放`,detail:`这些词每产生1元收入需花费超过1元广告费。建议降价50%或添加否定处理。`,kws:highAcosRows.slice(0,4).map(r=>r.searchterm).join('、')});
+  }
+
+  // MED priority
+  if(avgCtr<0.3&&avgCtr>0){
+    med.push({icon:'📝',action:'整体CTR偏低，优化广告文案和素材',detail:`平均CTR ${avgCtr.toFixed(2)}%（健康值≥0.5%）。建议测试不同标题、主图，突出核心卖点，提升相关性分数。`,kws:''});
+  }
+  if(lowCtrRows.length>0){
+    med.push({icon:'🔄',action:`${lowCtrRows.length} 个词点击率极低，检查相关性`,detail:`这些词展示量高但点击率<0.3%，可能是匹配类型过宽或词义偏差，建议缩窄匹配或暂停。`,kws:lowCtrRows.slice(0,4).map(r=>r.searchterm).join('、')});
+  }
+  if(starRows.length>0){
+    const starSpend=starRows.reduce((s,r)=>s+r.spend,0);
+    const totalS=totalSpend||1;
+    if(starSpend/totalS<0.3){
+      med.push({icon:'🚀',action:'明星词预算占比偏低，建议增加投放',detail:`明星词消耗占比仅 ${(starSpend/totalS*100).toFixed(1)}%（建议≥30%），可对这些高ROI词提价10-20%扩量。`,kws:starRows.slice(0,5).map(r=>r.searchterm).join('、')});
+    }
+  }
+
+  // LOW priority
+  const potRows=rows.filter(r=>r.perf==='potential');
+  if(potRows.length>0){
+    low.push({icon:'🌱',action:`关注 ${potRows.length} 个潜力词，测试加大预算`,detail:'这些词CTR和CVR表现良好但消耗较低，可小幅提价观察规模化潜力。',kws:potRows.slice(0,5).map(r=>r.searchterm).join('、')});
+  }
+  if(overallRoas>0&&overallRoas<1.5){
+    low.push({icon:'🎯',action:'ROAS偏低，优化关键词与匹配类型结构',detail:'建议将表现差的广泛匹配词转为词组/精确匹配，减少不相关流量，提升转化效率。',kws:''});
+  }
+  const avgImprPerKw=totalImpr/(rows.length||1);
+  if(avgImprPerKw<100){
+    low.push({icon:'📈',action:'账户整体曝光偏低，考虑扩展词库',detail:'平均每词展示量偏低，可通过搜索词报告挖掘新词、拓展长尾词覆盖，或适当提高出价。',kws:''});
+  }
+  low.push({icon:'📋',action:'定期（每周）审查搜索词报告',detail:'建议每周下载搜索词报告，将高转化新词添加为精确匹配，低质量词加入否定，持续净化流量。',kws:''});
+
+  const renderSugs=(sug,priority)=>sug.length?sug.map(s=>`
+    <div class="suggest-item ${priority}">
+      <span class="suggest-icon">${s.icon}</span>
+      <div class="suggest-body">
+        <div class="suggest-action">${s.action}</div>
+        <div class="suggest-detail">${s.detail}${s.kws?`<br><span class="suggest-kw">涉及：${s.kws}</span>`:''}</div>
+      </div>
+    </div>`).join(''):'<div style="color:var(--text3);font-size:12px;padding:8px 0">暂无该优先级建议 ✓</div>';
+
+  document.getElementById('suggestHigh').innerHTML=renderSugs(high,'priority-high');
+  document.getElementById('suggestMed').innerHTML=renderSugs(med,'priority-med');
+  document.getElementById('suggestLow').innerHTML=renderSugs(low,'priority-low');
+
+  // Neg table
+  const negRows=[...rows.filter(r=>r.perf==='waste'||r.perf==='highacos')].sort((a,b)=>b.spend-a.spend).slice(0,50);
+  document.getElementById('negHead').innerHTML=`<tr><th>搜索词</th><th>消耗</th><th>订单</th><th>ACOS%</th><th>建议操作</th></tr>`;
+  document.getElementById('negBody').innerHTML=negRows.map(r=>`<tr>
+    <td class="td-kw">${esc(r.searchterm)}</td>
+    <td class="td-r">${fmtMoney(r.spend)}</td>
+    <td class="td-r">${fmtInt(r.orders)}</td>
+    <td class="td-r val-red">${r.acos>0?r.acos.toFixed(1)+'%':'—'}</td>
+    <td><span class="pill ${r.orders===0?'pill-red':'pill-amber'}">${r.orders===0?'建议否定':'降价50%'}</span></td>
+  </tr>`).join('');
+
+  // Star table
+  const sRows=[...starRows].sort((a,b)=>b.revenue-a.revenue||b.orders-a.orders).slice(0,30);
+  document.getElementById('starHead').innerHTML=`<tr><th>搜索词</th><th>消耗</th><th>订单</th><th>ACOS%</th><th>ROAS</th><th>建议操作</th></tr>`;
+  document.getElementById('starBody').innerHTML=sRows.map(r=>`<tr>
+    <td class="td-kw">${esc(r.searchterm)}</td>
+    <td class="td-r">${fmtMoney(r.spend)}</td>
+    <td class="td-r">${fmtInt(r.orders)}</td>
+    <td class="td-r val-green">${r.acos>0?r.acos.toFixed(1)+'%':'—'}</td>
+    <td class="td-r val-green">${r.roas>0?r.roas.toFixed(2)+'x':'—'}</td>
+    <td><span class="pill pill-green">提价扩量</span></td>
+  </tr>`).join('');
+}
+
+function wasteCount2(rows){return rows.filter(r=>r.perf==='waste').length}
+
+// ============================================================
+// PAGE 1 EXPORT
+// ============================================================
+function exportP1(){
+  const hdrs=['搜索词','Campaign','AdGroup','展示','点击','消耗','订单','CTR%','CVR%','ACOS%','ROAS','状态'];
+  const perfL={star:'明星词',potential:'潜力词',waste:'浪费词',lowctr:'低CTR',highacos:'高ACOS',normal:'普通'};
+  const rows=p1Filtered.map(r=>[r.searchterm,r.campaign,r.adgroup,r.impressions,r.clicks,r.spend.toFixed(2),r.orders,r.ctr.toFixed(2),r.cvr.toFixed(2),r.acos.toFixed(2),r.roas.toFixed(2),perfL[r.perf]||r.perf]);
+  const csv=[hdrs,...rows].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='search_term_analysis.csv';a.click();
+  toast('CSV 已导出');
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function destroyChart(id){if(charts[id]){try{charts[id].destroy()}catch(e){}delete charts[id]}}
+function fmtMoney(v){if(!v&&v!==0)return'—';if(v>=1e6)return(v/1e6).toFixed(1)+'M';if(v>=10000)return(v/10000).toFixed(1)+'w';return v.toFixed(2)}
+function fmtInt(v){if(!v&&v!==0)return'—';return Math.round(v).toLocaleString()}
+function fmtK(v){if(!v&&v!==0)return'—';if(v>=1e6)return(v/1e6).toFixed(1)+'M';if(v>=1000)return(v/1000).toFixed(1)+'K';return Math.round(v).toString()}
+function trunc(s,n){s=String(s);return s.length>n?s.slice(0,n)+'…':s}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function showLoad(m){document.getElementById('loadMsg').textContent=m||'处理中…';document.getElementById('loading').classList.add('on')}
+function hideLoad(){document.getElementById('loading').classList.remove('on')}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
+
+function renderPg(id,total,cur,cb){
+  const pages=Math.ceil(total/PS);
+  if(pages<=1){document.getElementById(id).innerHTML='';return}
+  let h=`<span>第 ${cur}/${pages} 页 · ${total} 条</span>`;
+  if(cur>1) h+=`<button class="pg-btn" onclick="(${cb})(${cur-1})">‹</button>`;
+  for(let p=Math.max(1,cur-2);p<=Math.min(pages,cur+2);p++)
+    h+=`<button class="pg-btn ${p===cur?'on':''}" onclick="(${cb})(${p})">${p}</button>`;
+  if(cur<pages) h+=`<button class="pg-btn" onclick="(${cb})(${cur+1})">›</button>`;
+  document.getElementById(id).innerHTML=h;
+}
+</script>
+
+
+</body></html>
